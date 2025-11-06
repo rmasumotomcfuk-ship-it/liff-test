@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>原因調査中...</title>
+</head>
+<body>
+    <p style="font-family: sans-serif; word-break: break-all;">原因を調査しています。しばらくお待ちください...</p>
+    
+    <!-- LIFFのSDKを読み込む -->
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    
+    <script>
+      // --- 設定値（変更不要です） ---
+      const LIFF_ID = "2008433607-0ZOwAQRl";
+      const GOOGLE_FORM_BASE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfQMX1rOTQlmz3tzMR0AW9ctLnXOqSz9EpWdGVZfV7WGWJASw/viewform";
+      const USER_ID_PARAM_NAME = "entry.1753972779";
+      // --- 設定値ここまで ---
+
+      async function main() {
+        // 画面に状況を表示するための要素を取得
+        const display = document.querySelector('p');
+        let debugInfo = "処理を開始します。<br><br>";
+        
+        try {
+          display.innerHTML = debugInfo;
+
+          debugInfo += "1. LIFFの初期化を開始...<br>";
+          display.innerHTML = debugInfo;
+          await liff.init({ liffId: LIFF_ID });
+          debugInfo += "<b>→ 成功</b><br><br>";
+          display.innerHTML = debugInfo;
+
+          if (!liff.isLoggedIn()) {
+            debugInfo += "2. 未ログインのためログイン処理へ移行します...<br>";
+            display.innerHTML = debugInfo;
+            liff.login();
+            return;
+          }
+          debugInfo += "2. ログイン状態を確認しました。<br><b>→ 成功</b><br><br>";
+          display.innerHTML = debugInfo;
+
+          debugInfo += "3. ユーザープロファイルの取得を開始...<br>";
+          display.innerHTML = debugInfo;
+          const profile = await liff.getProfile();
+          debugInfo += "<b>→ 成功</b><br><br>";
+          display.innerHTML = debugInfo;
+          
+          const userId = profile.userId;
+          debugInfo += `4. 取得したユーザーID:<br><b>${userId}</b><br><br>`;
+          display.innerHTML = debugInfo;
+
+          const redirectUrl = `${GOOGLE_FORM_BASE_URL}?${USER_ID_PARAM_NAME}=${userId}`;
+          debugInfo += "5. 全ての処理が完了しました。<br>Googleフォームへ移動します。<br>";
+          display.innerHTML = debugInfo;
+          
+          // 正常に完了した場合のみ、リダイレクトを実行
+          window.location.replace(redirectUrl);
+
+        } catch (error) {
+          // エラーが発生した場合、その内容を画面に表示
+          debugInfo += `<b style="color: red;">エラーが発生しました。</b><br><br>`;
+          debugInfo += `<b>エラー箇所:</b><br>${error.name}<br><br>`;
+          debugInfo += `<b>エラー内容:</b><br>${error.message}<br><br>`;
+          debugInfo += `この画面のスクリーンショットをお送りください。`;
+          display.innerHTML = debugInfo;
+        }
+      }
+      
+      main();
+    </script>
+</body>
+</html>
